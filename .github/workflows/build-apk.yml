@@ -9,7 +9,7 @@ jobs:
   build:
     name: Unzip + Compile APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
@@ -18,16 +18,18 @@ jobs:
       - name: Verificar source.zip
         run: |
           if [ ! -f source.zip ]; then
-            echo "ERROR: No se encontró source.zip"
+            echo "ERROR: No se encontró source.zip en la raíz del repositorio"
             ls -la
             exit 1
           fi
+          echo "source.zip encontrado:"
           ls -lh source.zip
 
       - name: Descomprimir proyecto
         run: |
           mkdir -p project
           unzip -o source.zip -d project
+          echo "Contenido descomprimido:"
           ls -la project/
 
       - name: Set up JDK 17
@@ -38,11 +40,16 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'tools platform-tools platforms;android-37 build-tools;35.0.0'
 
-      - name: Accept licenses & install platform
+      - name: Accept licenses
         run: |
+          mkdir -p $ANDROID_HOME/licenses
+          echo -e "24333f8a63b6825ea9c5514f83c2829b004d1fee\n" > $ANDROID_HOME/licenses/android-sdk-license
+          echo -e "84831b9409646a918e30573bab4c9c91346d8abd\n" > $ANDROID_HOME/licenses/android-sdk-preview-license
+          echo -e "d975f751698a77b662f1254ddbe04da8\n" > $ANDROID_HOME/licenses/intel-android-extra-license
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-37" "build-tools;35.0.0" "platform-tools" >/dev/null 2>&1 || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
