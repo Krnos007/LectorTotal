@@ -85,7 +85,7 @@ jobs:
           git add -A
           git commit -m "chore: extract source.zip into repo (auto) [skip ci]"
           git push
-          echo "✅ Archivos extraídos y commiteados. Ya puedes editarlos directamente en GitHub."
+          echo "✅ Archivos extraídos y commiteados."
 
       # ─────────────────────────────────────────────
       # 3. Entorno de build
@@ -95,9 +95,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # ✅ CORREGIDO: usa la action oficial, siempre la última cmdline-tools
+      # ✅ CORREGIDO: v4 ya no solicita el paquete obsoleto 'tools'
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install SDK packages
         run: |
