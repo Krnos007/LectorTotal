@@ -6,7 +6,7 @@ import androidx.room3.ConstructedBy
 import androidx.room3.RoomDatabaseConstructor
 
 @Database(
-    entities = [],
+    entities = [], // ← Vacío para diagnóstico
     version = 1,
     exportSchema = false
 )
