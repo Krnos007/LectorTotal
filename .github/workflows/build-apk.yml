@@ -9,7 +9,7 @@ on:
         default: false
 
 permissions:
-  contents: write          # Necesario para que el bot commitee los archivos extraídos
+  contents: write
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
@@ -28,10 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ─────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────
       # 1. Extraer source.zip SOLO la primera vez
-      #    (o cuando se fuerce manualmente con force_extract=true)
-      # ─────────────────────────────────────────────────────────
+      #    (o cuando force_extract=true)
+      # ─────────────────────────────────────────────
       - name: Extract source.zip into repo root
         run: |
           if [ -f settings.gradle.kts ] || [ -f settings.gradle ]; then
@@ -39,7 +39,7 @@ jobs:
               echo "ℹ️  El proyecto ya está en el repo. Omitiendo unzip."
               exit 0
             fi
-            echo "⚠️  force_extract=true → sobrescribiendo archivos existentes con source.zip"
+            echo "⚠️  force_extract=true → sobrescribiendo archivos con source.zip"
           fi
 
           if [ ! -f source.zip ]; then
@@ -50,7 +50,6 @@ jobs:
           echo "📦 Extrayendo source.zip en la raíz del repo..."
           unzip -o source.zip -d .
 
-          # Aplanar si el zip trae una carpeta raíz (ej: mi_proyecto/settings.gradle.kts)
           if [ ! -f settings.gradle.kts ] && [ ! -f settings.gradle ]; then
             SUB=$(find . -mindepth 1 -maxdepth 1 -type d -not -name '.git*' | head -1)
             if [ -n "$SUB" ] && { [ -f "$SUB/settings.gradle.kts" ] || [ -f "$SUB/settings.gradle" ]; }; then
@@ -58,25 +57,23 @@ jobs:
               shopt -s dotglob
               mv "$SUB"/* .
               shopt -u dotglob
-              rmdir "$SUB"
+              rmdir "$SUB" 2>/dev/null || true
             fi
           fi
 
-          # Validar que ahora sí hay un proyecto válido
           if [ ! -f settings.gradle.kts ] && [ ! -f settings.gradle ]; then
             echo "::error::No se encontró settings.gradle(.kts) tras extraer source.zip."
             exit 1
           fi
 
-          # Eliminar el zip ya procesado para no volver a extraerlo
           rm -f source.zip
 
-          echo "=== Estructura del proyecto tras extracción ==="
+          echo "=== Estructura tras extracción ==="
           find . -maxdepth 2 -type f -not -path './.git/*' | sort
 
-      # ─────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────
       # 2. Commit automático de los archivos extraídos
-      # ─────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────
       - name: Commit extracted files back to repo
         run: |
           if [ -z "$(git status --porcelain)" ]; then
@@ -90,45 +87,46 @@ jobs:
           git push
           echo "✅ Archivos extraídos y commiteados. Ya puedes editarlos directamente en GitHub."
 
-      # ─────────────────────────────────────────────────────────
-      # 3. Entorno de build (igual que antes)
-      # ─────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────
+      # 3. Entorno de build
+      # ─────────────────────────────────────────────
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
+      # ✅ CORREGIDO: usa la action oficial, siempre la última cmdline-tools
       - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
         run: |
-          export ANDROID_HOME=$HOME/android-sdk
-          mkdir -p $ANDROID_HOME/cmdline-tools
-          curl -sL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q -o /tmp/cmdtools.zip -d $ANDROID_HOME/cmdline-tools
-          rm -rf $ANDROID_HOME/cmdline-tools/latest
-          mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
-          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
-          mkdir -p $ANDROID_HOME/licenses
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"         >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME"     >> $GITHUB_ENV
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.5.0"
 
-      # ─────────────────────────────────────────────────────────
-      # 4. Compilar (ya desde la raíz del repo, NO desde project/)
-      # ─────────────────────────────────────────────────────────
+      # ─────────────────────────────────────────────
+      # 4. Compilar (prefiere ./gradlew si existe)
+      # ─────────────────────────────────────────────
       - name: Build APK
         run: |
+          chmod +x ./gradlew 2>/dev/null || true
+          run_build() {
+            if [ -x ./gradlew ]; then
+              ./gradlew "$@"
+            else
+              gradle "$@"
+            fi
+          }
+
           if [ -d "androidApp" ]; then
             echo "🔨 Compilando módulo 'androidApp'..."
-            gradle :androidApp:assembleDebug --stacktrace --no-daemon --refresh-dependencies
+            run_build :androidApp:assembleDebug --stacktrace --refresh-dependencies
           elif [ -d "app" ]; then
             echo "🔨 Compilando módulo 'app'..."
-            gradle :app:assembleDebug --stacktrace --no-daemon --refresh-dependencies
+            run_build :app:assembleDebug --stacktrace --refresh-dependencies
           else
             echo "::error::No se encontró 'androidApp' ni 'app'"
             exit 1
