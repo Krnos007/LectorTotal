@@ -2,22 +2,15 @@ package com.lectortotal.data.db
 
 import android.content.Context
 import androidx.room3.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import kotlinx.coroutines.Dispatchers
+import androidx.room3.RoomDatabase
 
-fun createDatabase(context: Context): AppDatabase {
-    val dbFile = context.getDatabasePath("lectortotal.db")
+actual fun buildDatabase(context: Context): AppDatabase {
     return Room.databaseBuilder<AppDatabase>(
-        context = context.applicationContext,
-        name = dbFile.absolutePath
-    )
-        .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(Dispatchers.IO)
-        .build()
+        context = context,
+        name = "lectortotal.db"
+    ).build()
 }
 
-actual object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
-    override fun initialize(): AppDatabase {
-        error("Use createDatabase(context) on Android")
-    }
-}
+// La declaración `expect fun buildDatabase(context: Context): AppDatabase`
+// debe estar en commonMain (por ejemplo, en un archivo DatabaseBuilder.kt común)
+// y esta es su implementación `actual` para Android.
