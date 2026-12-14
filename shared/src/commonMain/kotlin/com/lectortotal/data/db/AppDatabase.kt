@@ -6,9 +6,9 @@ import androidx.room3.ConstructedBy
 import androidx.room3.RoomDatabaseConstructor
 
 @Database(
-    entities = [/* Tus entidades aquí, por ejemplo: BookEntity::class, ... */],
+    entities = [],
     version = 1,
-    exportSchema = true
+    exportSchema = false
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase()
