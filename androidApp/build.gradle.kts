@@ -3,7 +3,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
-    // No se aplica kotlinAndroid: AGP 9 ya incluye Kotlin integrado.
 }
 
 android {
@@ -29,7 +28,6 @@ android {
     }
 }
 
-// Bloque de Kotlin de nivel superior, con la sintaxis correcta de AGP 9
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
