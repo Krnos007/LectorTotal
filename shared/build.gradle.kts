@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidMultiplatformLibrary) // Nuevo plugin de librería KMP para Android
+    alias(libs.plugins.androidMultiplatformLibrary) // Nuevo plugin KMP para Android
     alias(libs.plugins.kotlinSerialization)
     // Si usas Room en shared, aplica también el plugin de KSP aquí
     // alias(libs.plugins.ksp)
