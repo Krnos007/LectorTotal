@@ -2,14 +2,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidMultiplatformLibrary) // Nuevo plugin KMP para Android
+    alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.kotlinSerialization)
-    // Si usas Room en shared, aplica también el plugin de KSP aquí
-    // alias(libs.plugins.ksp)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room3)
 }
 
 kotlin {
-    // Configuración del target de Android usando la nueva DSL de KMP
     android {
         namespace = "com.lectortotal.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -19,34 +18,36 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_17)
         }
 
-        // Habilita recursos de Android si los usas en shared
         androidResources {
             enable = true
         }
     }
 
-    // Targets para otras plataformas (iOS, etc.) - ajústalos según tu proyecto
-    // iosX64()
-    // iosArm64()
-    // iosSimulatorArm64()
-
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.androidx.room3.runtime)
+            implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ksoup)
-            // ... otras dependencias comunes
         }
         androidMain.dependencies {
+            implementation(libs.androidx.room3.sqlite.wrapper)
             implementation(libs.kotlinx.coroutines.android)
-            implementation(libs.androidx.sqlite.bundled)
-            // ... dependencias específicas de Android
         }
     }
 }
 
-// Dependencias de Android (fuera del bloque kotlin)
+// KSP para el compilador de Room: debe ir en el bloque dependencies de nivel superior
 dependencies {
-    // Si necesitas tooling de Compose para Android
-    // androidRuntimeClasspath(libs.compose.ui.tooling)
+    add("kspAndroid", libs.androidx.room3.compiler)
+    // Si añades otros targets KMP (iOS, desktop), añade aquí sus compiladores KSP:
+    // add("kspIosArm64", libs.androidx.room3.compiler)
+    // add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
+    // add("kspIosX64", libs.androidx.room3.compiler)
+}
+
+// Configuración del plugin de Gradle de Room para el directorio de esquemas
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
