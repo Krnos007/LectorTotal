@@ -1,6 +1,9 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    // No se aplica kotlinAndroid: AGP 9 ya incluye Kotlin integrado.
 }
 
 android {
@@ -26,13 +29,16 @@ android {
     }
 }
 
+// Bloque de Kotlin de nivel superior, con la sintaxis correcta de AGP 9
 kotlin {
-    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
 }
 
 dependencies {
     implementation(project(":shared"))
-    implementation(androidx.activity.compose)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
