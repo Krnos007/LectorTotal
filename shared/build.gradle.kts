@@ -38,16 +38,10 @@ kotlin {
     }
 }
 
-// KSP para el compilador de Room: debe ir en el bloque dependencies de nivel superior
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
-    // Si añades otros targets KMP (iOS, desktop), añade aquí sus compiladores KSP:
-    // add("kspIosArm64", libs.androidx.room3.compiler)
-    // add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
-    // add("kspIosX64", libs.androidx.room3.compiler)
 }
 
-// Configuración del plugin de Gradle de Room para el directorio de esquemas
 room3 {
     schemaDirectory("$projectDir/schemas")
 }
