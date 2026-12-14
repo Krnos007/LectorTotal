@@ -28,10 +28,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ─────────────────────────────────────────────
-      # 1. Extraer source.zip SOLO la primera vez
-      #    (o cuando force_extract=true)
-      # ─────────────────────────────────────────────
       - name: Extract source.zip into repo root
         run: |
           if [ -f settings.gradle.kts ] || [ -f settings.gradle ]; then
@@ -71,9 +67,6 @@ jobs:
           echo "=== Estructura tras extracción ==="
           find . -maxdepth 2 -type f -not -path './.git/*' | sort
 
-      # ─────────────────────────────────────────────
-      # 2. Commit automático de los archivos extraídos
-      # ─────────────────────────────────────────────
       - name: Commit extracted files back to repo
         run: |
           if [ -z "$(git status --porcelain)" ]; then
@@ -87,15 +80,11 @@ jobs:
           git push
           echo "✅ Archivos extraídos y commiteados."
 
-      # ─────────────────────────────────────────────
-      # 3. Entorno de build
-      # ─────────────────────────────────────────────
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # ✅ CORREGIDO: v4 ya no solicita el paquete obsoleto 'tools'
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
@@ -107,9 +96,6 @@ jobs:
         with:
           gradle-version: "9.5.0"
 
-      # ─────────────────────────────────────────────
-      # 4. Compilar (prefiere ./gradlew si existe)
-      # ─────────────────────────────────────────────
       - name: Build APK
         run: |
           chmod +x ./gradlew 2>/dev/null || true
